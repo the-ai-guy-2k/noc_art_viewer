@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N.O.C. Art Viewer MVP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h1>N.O.C. Art Viewer MVP</h1>
+        <p class="subtitle">Upload a N.O.C. artifact zip and inspect operational sections.</p>
+
+        <section class="panel">
+            <form method="post" enctype="multipart/form-data">
+                <label for="artifact_zip">Artifact zip</label>
+                <input id="artifact_zip" type="file" name="artifact_zip" accept=".zip" required>
+                <button type="submit">Upload and Parse</button>
+            </form>
+            {% if error_message %}
+                <p class="error">{{ error_message }}</p>
+            {% endif %}
+        </section>
+
+        {% if result %}
+            <section class="grid">
+                <article class="card">
+                    <h2>Artifact Filename</h2>
+                    <p>{{ result.filename }}</p>
+                </article>
+                <article class="card">
+                    <h2>Total Files Found</h2>
+                    <p>{{ result.total_files }}</p>
+                </article>
+                <article class="card">
+                    <h2>Expected Files Found</h2>
+                    <p>{{ result.found_expected_files|length }}</p>
+                </article>
+                <article class="card">
+                    <h2>Expected Files Missing</h2>
+                    <p>{{ result.missing_expected_files|length }}</p>
+                </article>
+            </section>
+
+            <section class="panel">
+                <h2>Operational Sections</h2>
+                <h3>current_state.md</h3>
+                <pre>{{ result.sections.current_state }}</pre>
+                <h3>active_loops.md</h3>
+                <pre>{{ result.sections.active_loops }}</pre>
+                <h3>latest_closeout.md</h3>
+                <pre>{{ result.sections.latest_closeout }}</pre>
+                <h3>passdown.md</h3>
+                <pre>{{ result.sections.passdown }}</pre>
+                <h3>known_issues.md</h3>
+                <pre>{{ result.sections.known_issues }}</pre>
+                <h3>future_work.md</h3>
+                <pre>{{ result.sections.future_work }}</pre>
+            </section>
+
+            <section class="panel">
+                <h2>Guidance Files Found</h2>
+                {% if result.guidance_files_found %}
+                    <ul>
+                        {% for item in result.guidance_files_found %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Not found</p>
+                {% endif %}
+            </section>
+
+            <section class="panel">
+                <h2>Missing Expected Files</h2>
+                {% if result.missing_expected_files %}
+                    <ul>
+                        {% for item in result.missing_expected_files %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>None</p>
+                {% endif %}
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>
